@@ -8,10 +8,8 @@ image = cv2.imread(img_path)
 
 H, W, C = image.shape
 
-# detect faces
-mp_face_detection = mp.solutions.face_detection
-with mp_face_detection.FaceDetection(model_selection=0, min_detection_confidence=0.5) as face_detection:
-    img_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+def process_image(img, face_detection):
+    img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
     out = face_detection.process(img_rgb)
 
     if out.detections:
@@ -25,8 +23,16 @@ with mp_face_detection.FaceDetection(model_selection=0, min_detection_confidence
             w = int(w * W)
             h = int(h * H) 
 
-            image = cv2.rectangle(image, (x1, y1), (x1 + w, y1 + h), (0, 255, 0), 10)
+            # blur faces
+            img[y1:y1 + h, x1:x1 + w] = cv2.GaussianBlur(img[y1:y1 + h, x1:x1 + w], (99, 99), 30)
+    
+    return img
 
+# detect faces
+mp_face_detection = mp.solutions.face_detection
+with mp_face_detection.FaceDetection(model_selection=0, min_detection_confidence=0.5) as face_detection:
+    image = process_image(image, face_detection)
+    
     cv2.imshow("Face Detection", image)
     cv2.waitKey(0)
     cv2.destroyAllWindows()
